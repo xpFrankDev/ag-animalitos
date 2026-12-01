@@ -121,6 +121,18 @@ aplicación: la semilla no las crea ni sobrescribe sus contraseñas. Para estren
 se pueden definir opcionalmente `USUARIO_BANQUERO_INICIAL` y `CONTRASENA_BANQUERO_INICIAL`; si
 faltan, la semilla solo carga el catálogo.
 
+### Impresión de la tirilla
+
+Con jugadas en el borrador, **Emitir ticket** y **Imprimir** hacen lo mismo: registran la venta
+y envían la tirilla a la impresora con el número y el serial reales. Sin borrador, **Imprimir**
+reimprime el último ticket emitido. La tirilla sale por un marco de impresión propio de 58 mm,
+sin abrir una vista previa dentro de la aplicación; el diálogo de impresión lo decide el
+navegador: para imprimir directo, inicia el navegador de la taquilla con `--kiosk-printing`
+(Chrome/Edge) o su equivalente de impresión silenciosa.
+
+El avance de papel al final de cada tirilla se configura por agencia en
+**Operación → Agencias → Espacios de impresión**: 0 líneas por defecto y hasta 10.
+
 ## Verificación
 
 Cada aplicación tiene sus propias comprobaciones y el repositorio las ejecuta en CI

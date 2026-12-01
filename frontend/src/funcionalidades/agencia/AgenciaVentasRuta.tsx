@@ -1,8 +1,8 @@
 import { FocusEvent, FormEvent, KeyboardEvent, MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ErrorApi, llamarApi } from '../../compartido/api/cliente';
 import { fechaCaracas } from '../../compartido/utilidades/formato';
+import { imprimirTirilla } from './impresion';
 import { componerTicket } from './ticket';
 import type {
   CupoCombinacion,
@@ -39,7 +39,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
   const [serialAnular, establecerSerialAnular] = useState('');
   const [anulando, establecerAnulando] = useState(false);
   const [mostrarAnular, establecerMostrarAnular] = useState(false);
-  const [vistaPreviaTicket, establecerVistaPreviaTicket] = useState('');
   const [confirmarLimpieza, establecerConfirmarLimpieza] = useState(false);
   const [validandoCupo, establecerValidandoCupo] = useState(false);
   const [mostrarRepetir, establecerMostrarRepetir] = useState(false);
@@ -55,7 +54,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
   const [pagando, establecerPagando] = useState(false);
   const [cargando, establecerCargando] = useState(true);
   const [emitiendo, establecerEmitiendo] = useState(false);
-  const [verificando, establecerVerificando] = useState(false);
   const [sesionVencida, establecerSesionVencida] = useState(false);
   const [ultimoTicket, establecerUltimoTicket] = useState<Ticket | null>(null);
   const [filtroSorteo, establecerFiltroSorteo] = useState('todos');
@@ -161,7 +159,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
   const jugadasVendibles = useMemo(() => jugadas.filter((jugada) => montoVendible(jugada) > 0), [jugadas, montoVendible]);
   const jugadasSinCupo = jugadas.length - jugadasVendibles.length;
   const total = jugadasVendibles.reduce((acumulado, jugada) => acumulado + jugada.monto, 0);
-  const jugadasParaImprimir = jugadas.length ? jugadasVendibles : jugadasUltimoTicket;
   const ordenarPorHora = useCallback(
     (lista: Jugada[]) =>
       [...lista].sort((primera, segunda) =>
@@ -170,25 +167,25 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
     [horariosPorId],
   );
   const jugadasOrdenadas = useMemo(() => ordenarPorHora(jugadas), [jugadas, ordenarPorHora]);
-  const jugadasImprimiblesOrdenadas = useMemo(() => ordenarPorHora(jugadasParaImprimir), [jugadasParaImprimir, ordenarPorHora]);
   /**
-   * La tirilla se compone una sola vez: el mismo texto alimenta la vista previa,
-   * el registro de consola y el documento que recibe la impresora.
+   * Compone la tirilla de una venta concreta con las jugadas que se vendieron y los datos
+   * que devolvió el servidor: así el número y el serial impresos son los del ticket real.
    */
-  const ticketImpresion = useMemo(
-    () =>
+  const componerTirilla = useCallback(
+    (ticket: Ticket, vendidas: Jugada[]) =>
       componerTicket({
         agencia: inicio?.agencia.nombre_agencia ?? '',
         codigoAgencia: inicio?.agencia.codigo_agencia ?? '',
-        numeroTicket: ultimoTicket?.numero_ticket,
-        serial: ultimoTicket?.serial,
+        numeroTicket: ticket.numero_ticket,
+        serial: ticket.serial,
+        fecha: new Date(ticket.creado_at),
         saltosLinea: inicio?.agencia.salto_linea,
-        jugadas: jugadasImprimiblesOrdenadas,
+        jugadas: ordenarPorHora(vendidas),
         animales: animalesPorId,
         horarios: horariosPorId,
         etiquetas: { monto: t('ticket_monto_abrev'), jugadas: t('ticket_jugadas_abrev') },
       }),
-    [inicio, ultimoTicket, jugadasImprimiblesOrdenadas, animalesPorId, horariosPorId, t],
+    [inicio, ordenarPorHora, animalesPorId, horariosPorId, t],
   );
 
   useEffect(() => {
@@ -394,38 +391,45 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
   }
 
   /**
-   * La impresión depende del cupo: si el servidor no responde, no se imprime.
-   * La verificación devuelve además el cupo vigente de agencia y grupero.
+   * Emite la venta en el servidor y manda la tirilla a la impresora en el mismo paso.
+   * Es la acción de los dos botones: «Emitir ticket» y la impresora.
    */
-  async function imprimirTicket() {
-    const hayBorrador = jugadas.length > 0;
-    if (hayBorrador ? !jugadasVendibles.length : !ultimoTicket) {
-      establecerMensaje(hayBorrador ? t('sin_jugadas_con_cupo') : t('agrega_jugada_antes_imprimir'));
+  async function emitirVenta() {
+    if (!jugadasVendibles.length) {
+      establecerMensaje(jugadas.length ? t('sin_jugadas_con_cupo') : t('agrega_jugada_antes_emitir'));
       return;
     }
-    establecerVerificando(true);
+    establecerEmitiendo(true);
+    establecerMensaje('');
     try {
-      const cuerpo = hayBorrador ? { jugadas: jugadasVendibles } : { serial: ultimoTicket!.serial };
-      const verificacion = await llamarApi<VerificacionCupo>('/agencia/tickets/validar', { method: 'POST', body: JSON.stringify(cuerpo) }, token);
-      registrarCupos(verificacion.detalle);
-      if (!verificacion.puede_emitir) {
-        establecerMensaje(verificacion.mensaje ?? t('cupo_agotado'));
-        return;
-      }
-      console.info('[AG · Animalitos] Contenido enviado a impresión', { ticket: ticketImpresion });
-      establecerVistaPreviaTicket(ticketImpresion);
-      window.print();
-      establecerMensaje(t('abriendo_impresora'));
+      const ticket = await llamarApi<Ticket>('/agencia/tickets', { method: 'POST', body: JSON.stringify({ jugadas: jugadasVendibles }) }, token);
+      const tirilla = componerTirilla(ticket, jugadasVendibles);
+      establecerUltimoTicket(ticket);
+      establecerJugadasUltimoTicket(jugadasVendibles);
+      registrarCupos(ticket.cupos);
+      establecerJugadas([]);
       reiniciarSeleccion();
+      imprimirTirilla(tirilla);
+      establecerMensaje(t('venta_exitosa'));
     } catch (error) {
-      if (error instanceof ErrorApi && error.estado === 401) {
-        establecerSesionVencida(true);
-        return;
-      }
-      establecerMensaje(esFalloDeRed(error) ? t('sin_conexion_impresion') : error instanceof Error ? error.message : t('error_generico'));
+      gestionarError(error);
     } finally {
-      establecerVerificando(false);
+      establecerEmitiendo(false);
     }
+  }
+
+  /** Con un borrador emite y estampa; sin borrador reimprime el último ticket emitido. */
+  function imprimirTicket() {
+    if (jugadasVendibles.length) {
+      void emitirVenta();
+      return;
+    }
+    if (!ultimoTicket || !jugadasUltimoTicket.length) {
+      establecerMensaje(t('agrega_jugada_antes_imprimir'));
+      return;
+    }
+    imprimirTirilla(componerTirilla(ultimoTicket, jugadasUltimoTicket));
+    establecerMensaje(t('abriendo_impresora'));
   }
 
   async function anularTicket(evento: FormEvent) {
@@ -549,27 +553,9 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
     }
   }
 
-  async function emitir(evento: FormEvent) {
+  function emitir(evento: FormEvent) {
     evento.preventDefault();
-    if (!jugadasVendibles.length) {
-      establecerMensaje(jugadas.length ? t('sin_jugadas_con_cupo') : t('agrega_jugada_antes_emitir'));
-      return;
-    }
-    establecerEmitiendo(true);
-    establecerMensaje('');
-    try {
-      const ticket = await llamarApi<Ticket>('/agencia/tickets', { method: 'POST', body: JSON.stringify({ jugadas: jugadasVendibles }) }, token);
-      establecerUltimoTicket(ticket);
-      establecerJugadasUltimoTicket(jugadasVendibles);
-      registrarCupos(ticket.cupos);
-      establecerJugadas([]);
-      reiniciarSeleccion();
-      establecerMensaje(t('venta_exitosa'));
-    } catch (error) {
-      gestionarError(error);
-    } finally {
-      establecerEmitiendo(false);
-    }
+    void emitirVenta();
   }
 
   if (cargando) return <p className="estado-pagina">{t('cargando')}</p>;
@@ -664,8 +650,8 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
             <button type="button" className="boton-secundario ancho-completo" onClick={agregarJugada}>
               {t('agregar')} ↵
             </button>
-            <button type="button" className="boton-secundario ancho-completo" onClick={() => void imprimirTicket()} disabled={verificando}>
-              {verificando ? t('consultando') : t('imprimir')}
+            <button type="button" className="boton-secundario ancho-completo" onClick={imprimirTicket} disabled={emitiendo}>
+              {emitiendo ? t('consultando') : t('imprimir')}
             </button>
           </div>
           <div className="titulo-panel">
@@ -772,12 +758,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
           {t('pagar_ticket')}
         </button>
       </section>
-      {createPortal(
-        <section className="ticket-pos" aria-hidden="true">
-          <pre>{ticketImpresion}</pre>
-        </section>,
-        document.body,
-      )}
       {mensaje && (
         <div className="notificacion emergente" role="status">
           {mensaje}
@@ -1019,22 +999,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
                 )}
               </div>
             )}
-          </section>
-        </div>
-      )}
-      {vistaPreviaTicket && (
-        <div className="fondo-consulta">
-          <section className="vista-ticket tarjeta" role="dialog" aria-modal="true" aria-label={t('vista_previa')}>
-            <header className="encabezado-consulta">
-              <h2>{t('vista_previa')}</h2>
-              <button type="button" className="boton-cerrar" aria-label={t('cerrar')} onClick={() => establecerVistaPreviaTicket('')}>
-                ×
-              </button>
-            </header>
-            <pre>{vistaPreviaTicket}</pre>
-            <button type="button" className="boton-primario" onClick={() => establecerVistaPreviaTicket('')}>
-              {t('listo')}
-            </button>
           </section>
         </div>
       )}

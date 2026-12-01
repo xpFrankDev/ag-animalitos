@@ -103,8 +103,10 @@ export function componerTicket(datos: DatosTicket): string {
     fechaDeTicket(datos.fecha ?? new Date()),
     SEPARADOR,
   ];
+  // Sin separadores entre sorteos: el encabezado de cada bloque ya los distingue y
+  // cada línea ahorrada es papel que la taquilla no gasta.
   for (const bloque of bloques) {
-    lineas.push(`${bloque.sorteo} ${bloque.hora}`.slice(0, ANCHO_TIRILLA), ...repartirEnLineas(bloque.entradas), SEPARADOR);
+    lineas.push(`${bloque.sorteo} ${bloque.hora}`.slice(0, ANCHO_TIRILLA), ...repartirEnLineas(bloque.entradas));
   }
   const jugadas = bloques.reduce((suma, bloque) => suma + bloque.entradas.length, 0);
   lineas.push(`${datos.etiquetas.monto}: $${total.toFixed(2)} ${datos.etiquetas.jugadas}: ${jugadas}`);
