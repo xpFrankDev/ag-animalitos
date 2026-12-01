@@ -33,7 +33,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
   const [monto, establecerMonto] = useState('1');
   const [codigoAnimalManual, establecerCodigoAnimalManual] = useState('');
   const [jugadas, establecerJugadas] = useState<Jugada[]>([]);
-  const [jugadasUltimoTicket, establecerJugadasUltimoTicket] = useState<Jugada[]>([]);
   const [cupos, establecerCupos] = useState<Map<string, CupoCombinacion>>(() => new Map());
   const [mensaje, establecerMensaje] = useState('');
   const [serialAnular, establecerSerialAnular] = useState('');
@@ -55,7 +54,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
   const [cargando, establecerCargando] = useState(true);
   const [emitiendo, establecerEmitiendo] = useState(false);
   const [sesionVencida, establecerSesionVencida] = useState(false);
-  const [ultimoTicket, establecerUltimoTicket] = useState<Ticket | null>(null);
   const [filtroSorteo, establecerFiltroSorteo] = useState('todos');
   const [horaVenezuela, establecerHoraVenezuela] = useState('');
   const [marcaHoraVenezuela, establecerMarcaHoraVenezuela] = useState(() => Date.now());
@@ -404,8 +402,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
     try {
       const ticket = await llamarApi<Ticket>('/agencia/tickets', { method: 'POST', body: JSON.stringify({ jugadas: jugadasVendibles }) }, token);
       const tirilla = componerTirilla(ticket, jugadasVendibles);
-      establecerUltimoTicket(ticket);
-      establecerJugadasUltimoTicket(jugadasVendibles);
       registrarCupos(ticket.cupos);
       establecerJugadas([]);
       reiniciarSeleccion();
@@ -418,18 +414,17 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
     }
   }
 
-  /** Con un borrador emite y estampa; sin borrador reimprime el último ticket emitido. */
+  /** Con un borrador emite y estampa; sin jugadas solo avisa que no hay nada que imprimir. */
   function imprimirTicket() {
-    if (jugadasVendibles.length) {
-      void emitirVenta();
+    if (!jugadas.length) {
+      establecerMensaje(t('nada_que_imprimir'));
       return;
     }
-    if (!ultimoTicket || !jugadasUltimoTicket.length) {
-      establecerMensaje(t('agrega_jugada_antes_imprimir'));
+    if (!jugadasVendibles.length) {
+      establecerMensaje(t('sin_jugadas_con_cupo'));
       return;
     }
-    imprimirTirilla(componerTirilla(ultimoTicket, jugadasUltimoTicket));
-    establecerMensaje(t('abriendo_impresora'));
+    void emitirVenta();
   }
 
   async function anularTicket(evento: FormEvent) {
