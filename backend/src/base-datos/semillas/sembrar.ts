@@ -2,7 +2,7 @@ import 'dotenv/config';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
-import { Agencia, Animal, Grupero, GrupoAnimales, HorarioSorteo, Sorteo, TipoUsuario, Usuario } from '../entidades';
+import { Animal, GrupoAnimales, HorarioSorteo, Sorteo, TipoUsuario, Usuario } from '../entidades';
 import { origenDatos } from '../origen-datos';
 
 const animales = [
@@ -120,72 +120,20 @@ async function sembrarCatalogo(): Promise<void> {
 }
 
 /**
- * Crea la cuenta raíz (banquero) a partir del entorno. Las cuentas de demostración solo
- * se crean si SEMILLA_DATOS_DEMO=true, para no instalar datos de prueba en producción.
+ * Las cuentas viven en la base de datos y se administran desde la aplicación: la semilla
+ * no crea gruperos ni agencias y nunca sobrescribe contraseñas existentes. Solo se admite
+ * el arranque opcional de la cuenta raíz (banquero) cuando el entorno trae sus credenciales,
+ * útil para estrenar una base vacía.
  */
 async function sembrarUsuariosIniciales(): Promise<void> {
-  const usuarioBanquero = process.env.USUARIO_BANQUERO_INICIAL;
-  const contrasenaBanquero = process.env.CONTRASENA_BANQUERO_INICIAL;
+  const usuarioBanquero = process.env.USUARIO_BANQUERO_INICIAL?.trim();
+  const contrasenaBanquero = process.env.CONTRASENA_BANQUERO_INICIAL?.trim();
   if (!usuarioBanquero || !contrasenaBanquero) {
-    throw new Error('Faltan USUARIO_BANQUERO_INICIAL y CONTRASENA_BANQUERO_INICIAL: son necesarios para crear la cuenta raíz.');
-  }
-  const banquero = await obtenerOCrearUsuario(usuarioBanquero, contrasenaBanquero, TipoUsuario.BANQUERO, process.env.NOMBRE_BANQUERO_INICIAL ?? 'Banquero');
-
-  if (process.env.SEMILLA_DATOS_DEMO !== 'true') {
-    console.log('Semilla aplicada: catálogo y cuenta raíz. Sin datos de demostración (SEMILLA_DATOS_DEMO != true).');
+    console.log('Semilla aplicada: catálogo sin cuentas. Los usuarios se administran en la base de datos.');
     return;
   }
-
-  const gruperoUsuario = await obtenerOCrearUsuario(
-    process.env.USUARIO_GRUPERO_INICIAL ?? 'grupero_demo',
-    process.env.CONTRASENA_GRUPERO_INICIAL ?? 'CambiarEnEntornoLocal123!',
-    TipoUsuario.GRUPERO,
-    'Grupero demostración',
-  );
-  const agenciaUsuario = await obtenerOCrearUsuario(
-    process.env.USUARIO_AGENCIA_INICIAL ?? 'agencia_demo',
-    process.env.CONTRASENA_AGENCIA_INICIAL ?? 'CambiarEnEntornoLocal123!',
-    TipoUsuario.AGENCIA,
-    'Agencia demostración',
-  );
-  const repositorioGruperos = origenDatos.getRepository(Grupero);
-  let grupero = await repositorioGruperos.findOneBy({ fk_usuario: gruperoUsuario.pk_usuario });
-  if (!grupero) {
-    grupero = await repositorioGruperos.save(
-      repositorioGruperos.create({
-        pk_grupero: randomUUID(),
-        fk_usuario: gruperoUsuario.pk_usuario,
-        fk_banquero: banquero.pk_usuario,
-        cupo_animal: '500.00',
-        comision_porcentaje: '3.000',
-        activo: true,
-        fk_usuario_modificado: banquero.pk_usuario,
-      }),
-    );
-  }
-  const repositorioAgencias = origenDatos.getRepository(Agencia);
-  if (!(await repositorioAgencias.findOneBy({ fk_usuario: agenciaUsuario.pk_usuario }))) {
-    await repositorioAgencias.save(
-      repositorioAgencias.create({
-        pk_agencia: randomUUID(),
-        codigo_agencia: 'AG-001',
-        nombre_agencia: 'Agencia demostración',
-        comision_porcentaje: '12.000',
-        cupo_animal: '100.00',
-        jugada_minima: '1.00',
-        minutos_cierre: 5,
-        serial_pc: null,
-        proximo_numero_ticket: 1,
-        fecha_numero_ticket: null,
-        fk_usuario: agenciaUsuario.pk_usuario,
-        fk_banquero: banquero.pk_usuario,
-        fk_grupero: grupero.pk_grupero,
-        activa: true,
-        fk_usuario_modificado: banquero.pk_usuario,
-      }),
-    );
-  }
-  console.log('Semilla aplicada con datos de demostración (SEMILLA_DATOS_DEMO=true).');
+  await obtenerOCrearUsuario(usuarioBanquero, contrasenaBanquero, TipoUsuario.BANQUERO, process.env.NOMBRE_BANQUERO_INICIAL ?? 'Banquero');
+  console.log(`Semilla aplicada: catálogo y cuenta raíz «${usuarioBanquero}» (sin datos de demostración).`);
 }
 
 async function sembrar(): Promise<void> {

@@ -5,7 +5,7 @@
 # mezclar con los sorteos clásicos en un mismo ticket y que el premio se paga con su
 # multiplicador de 60. Al final elimina todo lo que creó.
 #
-# Requisitos: docker compose en marcha y .env con las credenciales locales.
+# Requisitos: docker compose en marcha y PRUEBA_USUARIO_BANQUERO/PRUEBA_CLAVE_BANQUERO exportadas.
 # Uso: ./infraestructura/verificacion/prueba-guacharo-local.sh
 set -eu
 
@@ -16,6 +16,15 @@ cd "$raiz"
 set -a
 . ./.env
 set +a
+
+# Las cuentas viven en la base de datos, no en .env: exporta las credenciales del banquero
+# que ejecutará la prueba.
+: "${USUARIO_BANQUERO_INICIAL:=${PRUEBA_USUARIO_BANQUERO:-}}"
+: "${CONTRASENA_BANQUERO_INICIAL:=${PRUEBA_CLAVE_BANQUERO:-}}"
+if [ -z "$USUARIO_BANQUERO_INICIAL" ] || [ -z "$CONTRASENA_BANQUERO_INICIAL" ]; then
+  printf 'Define PRUEBA_USUARIO_BANQUERO y PRUEBA_CLAVE_BANQUERO con un banquero activo.\n' >&2
+  exit 1
+fi
 
 api="${PRUEBA_API:-http://localhost:8080/animalitos/api}"
 sufijo="$(date +%s)"

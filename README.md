@@ -116,8 +116,10 @@ y `RESPALDO_REMOTO` (copia externa con `rsync`).
 
 Compose construye frontend, API, recolector y MariaDB; aplica migraciones, carga la semilla
 idempotente y publica la aplicación en `http://localhost:8080`. La base no se expone a Internet.
-Los datos de demostración solo se crean con `SEMILLA_DATOS_DEMO=true`; la cuenta raíz
-(banquero) se crea siempre a partir de `USUARIO_BANQUERO_INICIAL` y `CONTRASENA_BANQUERO_INICIAL`.
+Las cuentas (banquero, grupero, agencia) viven en la base de datos y se administran desde la
+aplicación: la semilla no las crea ni sobrescribe sus contraseñas. Para estrenar una base vacía
+se pueden definir opcionalmente `USUARIO_BANQUERO_INICIAL` y `CONTRASENA_BANQUERO_INICIAL`; si
+faltan, la semilla solo carga el catálogo.
 
 ## Verificación
 
@@ -169,7 +171,6 @@ El VPS está en otra zona horaria: no cambies `ZONA_HORARIA`, la operación es v
 | `ACCESO_MINUTOS_BLOQUEO` | Duración del bloqueo corto (5). |
 | `ACCESO_BLOQUEOS_ANTES_DE_BLOQUEO_PERMANENTE` | Bloqueos antes del bloqueo permanente (3). |
 | `CALIFICACION_ACTIVA` / `CALIFICACION_INTERVALO_MS` | Calificación automática de premios. |
-| `SEMILLA_DATOS_DEMO` | Crea grupero y agencia de demostración. Solo desarrollo. |
 
 ## Datos y migraciones
 
