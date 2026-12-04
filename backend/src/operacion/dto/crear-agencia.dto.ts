@@ -1,4 +1,4 @@
-import { IsInt, IsNumber, IsOptional, IsString, IsUUID, Length, Max, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsNumber, IsOptional, IsString, IsUUID, Length, Max, Min } from 'class-validator';
 
 export class CrearAgenciaDto {
   @IsString()
@@ -44,6 +44,10 @@ export class CrearAgenciaDto {
   @Min(0)
   @Max(10)
   salto_linea?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  aviso_caducidad?: boolean;
 
   @IsOptional()
   @IsUUID()

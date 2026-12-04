@@ -29,6 +29,10 @@ export class Agencia {
   @Column({ type: 'smallint', default: 0 })
   salto_linea!: number;
 
+  /** Imprime al final de la tirilla el aviso de que el ticket caduca en 3 días. */
+  @Column({ default: true })
+  aviso_caducidad!: boolean;
+
   @Column({ type: 'varchar', length: 100, nullable: true })
   serial_pc!: string | null;
 

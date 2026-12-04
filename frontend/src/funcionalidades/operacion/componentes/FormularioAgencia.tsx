@@ -147,6 +147,14 @@ export function FormularioAgencia({
             />
             <small className="nota-campo">{t('salto_linea_descripcion')}</small>
           </label>
+          <label className="campo-check">
+            <input
+              type="checkbox"
+              checked={formulario.aviso_caducidad}
+              onChange={(evento) => alCambiar('aviso_caducidad', evento.target.checked)}
+            />{' '}
+            {t('aviso_caducidad')}
+          </label>
           {permisos.puede_gestionar_gruperos && (
             <label>
               {t('grupero_asignado')}

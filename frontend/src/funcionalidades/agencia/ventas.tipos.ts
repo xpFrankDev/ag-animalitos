@@ -23,6 +23,8 @@ export type Inicio = {
     minutos_cierre: number;
     /** Saltos de línea en blanco al final de la tirilla. */
     salto_linea: number;
+    /** Indica si la tirilla imprime el aviso de caducidad del ticket. */
+    aviso_caducidad: boolean;
     comision_porcentaje: number;
   };
   animales: Animal[];

@@ -1,3 +1,4 @@
+import { formatearMonto } from '../../compartido/utilidades/formato';
 import type { Animal, Horario, Jugada } from './ventas.tipos';
 import { formatearCodigoAnimal, valorCodigoAnimal } from './utilidades';
 
@@ -18,6 +19,8 @@ export type DatosTicket = {
   fecha?: Date;
   /** Líneas en blanco al final de la tirilla, configuradas por agencia. */
   saltosLinea?: number;
+  /** Imprime el aviso de caducidad del ticket; se activa por agencia. */
+  avisoCaducidad?: boolean;
   jugadas: Jugada[];
   animales: Map<number, Animal>;
   horarios: Map<number, Horario>;
@@ -29,6 +32,29 @@ type BloqueTicket = { hora: string; sorteo: string; entradas: string[] };
 /** Ancho útil de la tirilla a 9 pt: unas 32 columnas de fuente monoespaciada. */
 const ANCHO_TIRILLA = 32;
 const SEPARADOR = '-'.repeat(ANCHO_TIRILLA);
+/** Aviso impreso al pie; sin tildes porque la impresora térmica trabaja en ASCII. */
+const AVISO_CADUCIDAD = 'El ticket caduca en 3 dias';
+
+/** Signos que la impresora no entiende y su equivalente imprimible. */
+const EQUIVALENTES_ASCII: Record<string, string> = { '·': '-', '«': '<', '»': '>', '—': '-', '–': '-', '•': '-' };
+
+/**
+ * Deja el texto en ASCII: las impresoras térmicas suelen imprimir mal los acentos, la eñe
+ * y los signos tipográficos. Se quitan las tildes y se reemplazan los signos por su versión
+ * simple, de modo que «Peña» salga como «Pena» y nunca como un carácter raro.
+ */
+function textoImprimible(texto: string): string {
+  return texto
+    .split('')
+    .map((caracter) => EQUIVALENTES_ASCII[caracter] ?? caracter.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+    .join('')
+    .replace(/[^\x20-\x7E\n]/g, '');
+}
+
+/** Separa el total de las jugadas con un guion centrado en el ancho de la tirilla. */
+function separadorCentrado(): string {
+  return `${' '.repeat(Math.floor((ANCHO_TIRILLA - 3) / 2))}---`;
+}
 
 /** Nombre abreviado del animal para la tirilla: tres letras, sin acentos ni signos. */
 export function reducirNombreAnimal(nombre: string): string {
@@ -79,7 +105,7 @@ function agruparPorHorario(datos: DatosTicket): BloqueTicket[] {
     const animal = datos.animales.get(jugada.fk_animal);
     if (!horario || !animal) continue;
     const bloque = bloques.get(jugada.fk_horario_sorteo) ?? { hora: horario.hora, sorteo: horario.sorteo, entradas: [] };
-    bloque.entradas.push(`${formatearCodigoAnimal(animal.codigo_animal)}-${reducirNombreAnimal(animal.nombre)}x${jugada.monto.toFixed(2)}`);
+    bloque.entradas.push(`${formatearCodigoAnimal(animal.codigo_animal)}-${reducirNombreAnimal(animal.nombre)}x${formatearMonto(jugada.monto)}`);
     bloques.set(jugada.fk_horario_sorteo, bloque);
   }
   return [...bloques.values()]
@@ -97,8 +123,7 @@ export function componerTicket(datos: DatosTicket): string {
   const referencia =
     datos.numeroTicket === undefined || !datos.serial ? 'TCK# --- SER# ---' : `TCK# ${datos.numeroTicket} SER# ${datos.serial}`;
   const lineas = [
-    '>>> AG · ANIMALITOS <<<',
-    `${datos.agencia} · ${datos.codigoAgencia}`,
+    `${datos.agencia} - ${datos.codigoAgencia}`,
     referencia,
     fechaDeTicket(datos.fecha ?? new Date()),
     SEPARADOR,
@@ -109,10 +134,12 @@ export function componerTicket(datos: DatosTicket): string {
     lineas.push(`${bloque.sorteo} ${bloque.hora}`.slice(0, ANCHO_TIRILLA), ...repartirEnLineas(bloque.entradas));
   }
   const jugadas = bloques.reduce((suma, bloque) => suma + bloque.entradas.length, 0);
-  lineas.push(`${datos.etiquetas.monto}: $${total.toFixed(2)} ${datos.etiquetas.jugadas}: ${jugadas}`);
+  lineas.push(separadorCentrado());
+  lineas.push(`${datos.etiquetas.monto}: ${formatearMonto(total)} ${datos.etiquetas.jugadas}: ${jugadas}`);
+  if (datos.avisoCaducidad) lineas.push(AVISO_CADUCIDAD);
   const saltos = Math.max(0, Math.trunc(datos.saltosLinea ?? 0));
-  // Cada salto es una línea con espacio duro: el navegador no dibuja líneas totalmente
-  // vacías al final, y la impresora necesita avanzar el papel esos renglones.
-  if (saltos) lineas.push(...Array.from({ length: saltos }, () => '\u00A0'));
-  return lineas.join('\n');
+  // Cada salto es una línea con un espacio: el navegador necesita un carácter para
+  // dibujar el renglón y la impresora avanza el papel esa misma línea.
+  if (saltos) lineas.push(...Array.from({ length: saltos }, () => ' '));
+  return textoImprimible(lineas.join('\n'));
 }

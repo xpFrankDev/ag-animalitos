@@ -22,6 +22,8 @@ export type Agencia = {
   minutos_cierre: number;
   /** Saltos de línea en blanco al final de la tirilla de esta agencia. */
   salto_linea: number;
+  /** Imprime el aviso de caducidad al final de la tirilla. */
+  aviso_caducidad: boolean;
 };
 
 export type Grupero = {
@@ -121,6 +123,7 @@ export type FormularioAgencia = {
   jugada_minima: string;
   minutos_cierre: string;
   salto_linea: string;
+  aviso_caducidad: boolean;
   fk_grupero: string;
   activa: boolean;
 };

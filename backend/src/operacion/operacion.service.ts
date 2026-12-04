@@ -125,6 +125,7 @@ export class OperacionService {
         jugada_minima: Number(agencia.jugada_minima),
         minutos_cierre: agencia.minutos_cierre,
         salto_linea: agencia.salto_linea,
+        aviso_caducidad: agencia.aviso_caducidad,
       })),
       gruperos: (alcance.es_banquero ? gruperosDelAlcance : []).map((grupero) => ({
         pk_grupero: grupero.pk_grupero,
@@ -385,6 +386,7 @@ export class OperacionService {
           jugada_minima: (datos.jugada_minima ?? 1).toFixed(2),
           minutos_cierre: datos.minutos_cierre ?? 5,
           salto_linea: datos.salto_linea ?? 0,
+          aviso_caducidad: datos.aviso_caducidad ?? true,
           serial_pc: null,
           proximo_numero_ticket: 1,
           fecha_numero_ticket: null,
@@ -422,6 +424,7 @@ export class OperacionService {
       ...(datos.jugada_minima !== undefined ? { jugada_minima: datos.jugada_minima.toFixed(2) } : {}),
       ...(datos.minutos_cierre !== undefined ? { minutos_cierre: datos.minutos_cierre } : {}),
       ...(datos.salto_linea !== undefined ? { salto_linea: datos.salto_linea } : {}),
+      ...(datos.aviso_caducidad !== undefined ? { aviso_caducidad: datos.aviso_caducidad } : {}),
       ...(datos.activa !== undefined ? { activa: datos.activa } : {}),
       fk_grupero,
       fk_usuario_modificado: sesion.sub,

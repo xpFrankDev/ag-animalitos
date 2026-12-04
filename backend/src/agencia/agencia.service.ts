@@ -133,6 +133,7 @@ export class AgenciaService {
         jugada_minima: Number(agencia.jugada_minima),
         minutos_cierre: agencia.minutos_cierre,
         salto_linea: agencia.salto_linea,
+        aviso_caducidad: agencia.aviso_caducidad,
         comision_porcentaje: Number(agencia.comision_porcentaje),
       },
       animales,

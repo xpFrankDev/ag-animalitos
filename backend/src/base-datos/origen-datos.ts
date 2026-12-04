@@ -11,6 +11,7 @@ import { PremioPorSorteoYNumeracionDiaria1710000004000 } from './migraciones/171
 import { ResultadosPorBanquero1710000003000 } from './migraciones/1710000003000-ResultadosPorBanquero';
 import { ResultadosGlobales1710000006000 } from './migraciones/1710000006000-ResultadosGlobales';
 import { SaltosDeLineaAgencia1710000009000 } from './migraciones/1710000009000-SaltosDeLineaAgencia';
+import { AvisoCaducidadAgencia1710000010000 } from './migraciones/1710000010000-AvisoCaducidadAgencia';
 
 const esMigracion = process.env.TIPO_CONEXION === 'migraciones';
 
@@ -33,6 +34,7 @@ export const origenDatos = new DataSource({
     BloqueoPermanente1710000007000,
     GruposDeAnimales1710000008000,
     SaltosDeLineaAgencia1710000009000,
+    AvisoCaducidadAgencia1710000010000,
   ],
   synchronize: false,
   logging: false,

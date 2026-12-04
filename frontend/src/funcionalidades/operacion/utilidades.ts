@@ -10,6 +10,7 @@ export const formularioAgenciaVacio = (): FormularioAgencia => ({
   jugada_minima: '1',
   minutos_cierre: '5',
   salto_linea: '0',
+  aviso_caducidad: true,
   fk_grupero: '',
   activa: true,
 });
@@ -34,6 +35,7 @@ export const formularioAgenciaDeAgencia = (agencia: Agencia): FormularioAgencia 
   jugada_minima: String(agencia.jugada_minima ?? 1),
   minutos_cierre: String(agencia.minutos_cierre ?? 5),
   salto_linea: String(agencia.salto_linea ?? 0),
+  aviso_caducidad: agencia.aviso_caducidad ?? true,
   fk_grupero: agencia.grupero ?? '',
   activa: agencia.activa,
 });

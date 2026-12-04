@@ -9,6 +9,10 @@ import { ControlAccesoService, construirAlcancesAcceso } from './control-acceso.
 
 @Injectable()
 export class AutenticacionService {
+  /** La taquilla mantiene la sesión toda la jornada; gruperos y banqueros siguen con token corto. */
+  private static readonly VIGENCIA_TAQUILLA_MS = 24 * 60 * 60_000;
+  private static readonly VIGENCIA_OPERACION_MS = 10 * 60_000;
+
   constructor(
     @InjectRepository(Usuario) private readonly repositorioUsuarios: Repository<Usuario>,
     @InjectRepository(Agencia) private readonly repositorioAgencias: Repository<Agencia>,
@@ -32,8 +36,15 @@ export class AutenticacionService {
     }
     if (usuario.tipo_usuario === TipoUsuario.AGENCIA) await this.validarDispositivoAgencia(usuario.pk_usuario, datos.serial_dispositivo);
     await this.controlAcceso.registrarExito(alcances);
-    const token = this.jwt.sign({ sub: usuario.pk_usuario, tipo_usuario: usuario.tipo_usuario, nombre_usuario: usuario.nombre_usuario });
-    return { token, vence_en: Date.now() + 10 * 60_000, usuario: { pk_usuario: usuario.pk_usuario, nombre_usuario: usuario.nombre_usuario, nombre_completo: usuario.nombre_completo, tipo_usuario: usuario.tipo_usuario } };
+    const vigenciaMs =
+      usuario.tipo_usuario === TipoUsuario.AGENCIA
+        ? AutenticacionService.VIGENCIA_TAQUILLA_MS
+        : AutenticacionService.VIGENCIA_OPERACION_MS;
+    const token = this.jwt.sign(
+      { sub: usuario.pk_usuario, tipo_usuario: usuario.tipo_usuario, nombre_usuario: usuario.nombre_usuario },
+      { expiresIn: Math.floor(vigenciaMs / 1000) },
+    );
+    return { token, vence_en: Date.now() + vigenciaMs, usuario: { pk_usuario: usuario.pk_usuario, nombre_usuario: usuario.nombre_usuario, nombre_completo: usuario.nombre_completo, tipo_usuario: usuario.tipo_usuario } };
   }
 
   private async validarDispositivoAgencia(pkUsuario: string, serialDispositivo?: string): Promise<void> {

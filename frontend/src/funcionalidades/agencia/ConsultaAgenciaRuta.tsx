@@ -25,10 +25,11 @@ export function ConsultaAgenciaRuta({ token, vista, alCerrar, alVencerSesion }: 
     hasta: fechaHoy,
   }));
   const [pagina, establecerPagina] = useState(1);
-  const [desdeResumen, establecerDesdeResumen] = useState(() => inicioSemana(fechaHoy));
+  // El resumen abre con la jornada en curso: desde y hasta el día de hoy.
+  const [desdeResumen, establecerDesdeResumen] = useState(fechaHoy);
   const [hastaResumen, establecerHastaResumen] = useState(fechaHoy);
   const [rangoResumenAplicado, establecerRangoResumenAplicado] = useState(() => ({
-    desde: inicioSemana(fechaHoy),
+    desde: fechaHoy,
     hasta: fechaHoy,
   }));
   const [resultados, establecerResultados] = useState<Resultado[]>([]);

@@ -36,6 +36,10 @@ export class ActualizarAgenciaDto {
 
   @IsOptional()
   @IsBoolean()
+  aviso_caducidad?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
   activa?: boolean;
 
   @IsOptional()

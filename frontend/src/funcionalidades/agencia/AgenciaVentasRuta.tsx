@@ -1,7 +1,7 @@
 import { FocusEvent, FormEvent, KeyboardEvent, MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorApi, llamarApi } from '../../compartido/api/cliente';
-import { fechaCaracas } from '../../compartido/utilidades/formato';
+import { fechaCaracas, formatearMonto } from '../../compartido/utilidades/formato';
 import { imprimirTirilla } from './impresion';
 import { componerTicket } from './ticket';
 import type {
@@ -178,6 +178,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
         serial: ticket.serial,
         fecha: new Date(ticket.creado_at),
         saltosLinea: inicio?.agencia.salto_linea,
+        avisoCaducidad: inicio?.agencia.aviso_caducidad,
         jugadas: ordenarPorHora(vendidas),
         animales: animalesPorId,
         horarios: horariosPorId,
@@ -350,7 +351,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
     }
     const montoMinimo = Math.max(1, inicio.agencia.jugada_minima);
     if (!Number.isFinite(montoNumerico) || montoNumerico < montoMinimo) {
-      establecerMensaje(t('monto_minimo', { monto: montoMinimo.toFixed(2) }));
+      establecerMensaje(t('monto_minimo', { monto: formatearMonto(montoMinimo) }));
       return;
     }
     const nuevas = animalesSeleccionados.flatMap((fk_animal) =>
@@ -620,7 +621,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
             <label>
               {t('monto')}
               <div className="campo-monto">
-                <span>$</span>
                 <input
                   ref={referenciaMonto}
                   aria-label={t('monto')}
@@ -710,7 +710,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
                       </small>
                     </span>
                     <strong className={monto ? '' : 'monto-sin-cupo'} title={monto ? undefined : t('sin_cupo')}>
-                      ${monto.toFixed(2)}
+                      {formatearMonto(monto)}
                     </strong>
                     <button
                       type="button"
@@ -730,7 +730,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
           </div>
           <div className="total total-superior">
             <span>{t('total_ticket')}</span>
-            <strong>${total.toFixed(2)}</strong>
+            <strong>{formatearMonto(total)}</strong>
           </div>
           {jugadasSinCupo > 0 && <p className="nota-cupo">{t('jugadas_sin_cupo', { cantidad: jugadasSinCupo })}</p>}
           {validandoCupo && !jugadasSinCupo && <p className="nota-cupo">{t('validando_cupo')}</p>}
@@ -848,7 +848,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
                 <div className="datos-ticket-repetir">
                   <span>Ticket #{ticketRepetir.numero_ticket}</span>
                   <span>Serial {ticketRepetir.serial}</span>
-                  <strong>${Number(ticketRepetir.total_jugado).toFixed(2)}</strong>
+                  <strong>{formatearMonto(ticketRepetir.total_jugado)}</strong>
                 </div>
                 <p>{t('repetir_descripcion')}</p>
                 <div className="selecciones-repetir">
@@ -879,7 +879,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
                               {destino && destino.hora !== jugada.horario_sorteo?.hora ? ` · ${t('antes')} ${jugada.horario_sorteo?.hora}` : ''}
                             </small>
                           </span>
-                          <strong>${Number(jugada.monto).toFixed(2)}</strong>
+                          <strong>{formatearMonto(jugada.monto)}</strong>
                         </label>
                       );
                     })}
@@ -937,7 +937,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
                 <div className="datos-ticket-repetir">
                   <span>Ticket #{pagoConsultado.numero_ticket}</span>
                   <span>{pagoConsultado.fecha_juego}</span>
-                  <strong>${pagoConsultado.total_pagar.toFixed(2)}</strong>
+                  <strong>{formatearMonto(pagoConsultado.total_pagar)}</strong>
                 </div>
                 {pagoConsultado.total_pagar > 0 ? (
                   <>
@@ -955,7 +955,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
                                 {formatearCodigoAnimal(jugada.animal?.codigo_animal ?? '')} · {jugada.animal?.nombre} · x{jugada.multiplicador_premio}
                               </small>
                             </span>
-                            <strong>${Number(jugada.premio ?? 0).toFixed(2)}</strong>
+                            <strong>{formatearMonto(jugada.premio ?? 0)}</strong>
                           </div>
                         ))}
                     </div>
@@ -971,7 +971,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
                         {t('cancelar')}
                       </button>
                       <button type="button" className="boton-primario" disabled={pagando} onClick={pagarTicket}>
-                        {pagando ? t('pagando') : t('pagar_monto', { monto: pagoConsultado.total_pagar.toFixed(2) })}
+                        {pagando ? t('pagando') : t('pagar_monto', { monto: formatearMonto(pagoConsultado.total_pagar) })}
                       </button>
                     </div>
                   </>
