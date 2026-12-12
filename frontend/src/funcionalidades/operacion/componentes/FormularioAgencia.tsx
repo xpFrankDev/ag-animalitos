@@ -48,37 +48,39 @@ export function FormularioAgencia({
         )}
         <div className="campos-agencia">
           {!editando && (
-            <>
-              <label>
-                {t('codigo_agencia')}
-                <input
-                  value={formulario.codigo_agencia}
-                  onChange={(evento) => alCambiar('codigo_agencia', evento.target.value.toUpperCase())}
-                  placeholder="AG-002"
-                  required
-                />
-              </label>
-              <label>
-                {t('usuario_acceso')}
-                <input
-                  value={formulario.nombre_usuario}
-                  onChange={(evento) => alCambiar('nombre_usuario', evento.target.value)}
-                  autoComplete="username"
-                  required
-                />
-              </label>
-              <label>
-                {t('contrasena_inicial')}
-                <input
-                  type="password"
-                  value={formulario.contrasena}
-                  onChange={(evento) => alCambiar('contrasena', evento.target.value)}
-                  autoComplete="new-password"
-                  minLength={6}
-                  required
-                />
-              </label>
-            </>
+            <label>
+              {t('codigo_agencia')}
+              <input
+                value={formulario.codigo_agencia}
+                onChange={(evento) => alCambiar('codigo_agencia', evento.target.value.toUpperCase())}
+                placeholder="AG-002"
+                required
+              />
+            </label>
+          )}
+          <label>
+            {t('usuario_acceso')}
+            <input
+              value={formulario.nombre_usuario}
+              onChange={(evento) => alCambiar('nombre_usuario', evento.target.value)}
+              autoComplete="username"
+              minLength={3}
+              required
+            />
+            {editando && <small className="nota-campo">{t('usuario_acceso_descripcion')}</small>}
+          </label>
+          {!editando && (
+            <label>
+              {t('contrasena_inicial')}
+              <input
+                type="password"
+                value={formulario.contrasena}
+                onChange={(evento) => alCambiar('contrasena', evento.target.value)}
+                autoComplete="new-password"
+                minLength={6}
+                required
+              />
+            </label>
           )}
           <label>
             {t('nombre_agencia')}

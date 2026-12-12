@@ -415,19 +415,37 @@ export class OperacionService {
         ? agencia.fk_grupero
         : await this.resolverGrupero(alcance, datos.fk_grupero)
       : agencia.fk_grupero;
-    await this.agencias.update(agencia.pk_agencia, {
-      ...(datos.nombre_agencia !== undefined ? { nombre_agencia: datos.nombre_agencia.trim() } : {}),
-      ...(alcance.es_banquero && datos.comision_porcentaje !== undefined
-        ? { comision_porcentaje: datos.comision_porcentaje.toFixed(3) }
-        : {}),
-      ...(datos.cupo_animal !== undefined ? { cupo_animal: datos.cupo_animal.toFixed(2) } : {}),
-      ...(datos.jugada_minima !== undefined ? { jugada_minima: datos.jugada_minima.toFixed(2) } : {}),
-      ...(datos.minutos_cierre !== undefined ? { minutos_cierre: datos.minutos_cierre } : {}),
-      ...(datos.salto_linea !== undefined ? { salto_linea: datos.salto_linea } : {}),
-      ...(datos.aviso_caducidad !== undefined ? { aviso_caducidad: datos.aviso_caducidad } : {}),
-      ...(datos.activa !== undefined ? { activa: datos.activa } : {}),
-      fk_grupero,
-      fk_usuario_modificado: sesion.sub,
+    const nombre = datos.nombre_agencia !== undefined ? datos.nombre_agencia.trim() : undefined;
+    const nombreUsuario = datos.nombre_usuario !== undefined ? datos.nombre_usuario.trim().toLowerCase() : undefined;
+    if (nombreUsuario) {
+      const usuarioConEseNombre = await this.usuarios.findOneBy({ nombre_usuario: nombreUsuario });
+      if (usuarioConEseNombre && usuarioConEseNombre.pk_usuario !== agencia.fk_usuario) {
+        throw new BadRequestException('El usuario de agencia ya existe.');
+      }
+    }
+    await this.agencias.manager.transaction(async (gestor) => {
+      await gestor.getRepository(Agencia).update(agencia.pk_agencia, {
+        ...(nombre !== undefined ? { nombre_agencia: nombre } : {}),
+        ...(alcance.es_banquero && datos.comision_porcentaje !== undefined
+          ? { comision_porcentaje: datos.comision_porcentaje.toFixed(3) }
+          : {}),
+        ...(datos.cupo_animal !== undefined ? { cupo_animal: datos.cupo_animal.toFixed(2) } : {}),
+        ...(datos.jugada_minima !== undefined ? { jugada_minima: datos.jugada_minima.toFixed(2) } : {}),
+        ...(datos.minutos_cierre !== undefined ? { minutos_cierre: datos.minutos_cierre } : {}),
+        ...(datos.salto_linea !== undefined ? { salto_linea: datos.salto_linea } : {}),
+        ...(datos.aviso_caducidad !== undefined ? { aviso_caducidad: datos.aviso_caducidad } : {}),
+        ...(datos.activa !== undefined ? { activa: datos.activa } : {}),
+        fk_grupero,
+        fk_usuario_modificado: sesion.sub,
+      });
+      // El nombre visible y el usuario de acceso viven en `usuarios`: se mantienen
+      // sincronizados para que la taquilla inicie sesión con los datos editados.
+      if (nombreUsuario !== undefined || nombre !== undefined) {
+        await gestor.getRepository(Usuario).update(agencia.fk_usuario, {
+          ...(nombreUsuario !== undefined ? { nombre_usuario: nombreUsuario } : {}),
+          ...(nombre !== undefined ? { nombre_completo: nombre } : {}),
+        });
+      }
     });
     return { mensaje: 'Agencia actualizada correctamente.' };
   }

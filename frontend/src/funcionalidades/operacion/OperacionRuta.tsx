@@ -142,7 +142,8 @@ export function OperacionRuta({ token, alVencerSesion }: Propiedades) {
     evento.preventDefault();
     const editando = modoAgencia === 'editar' && agenciaReferencia;
     const datos = {
-      nombre_agencia: formularioAgencia.nombre_agencia,
+      nombre_agencia: formularioAgencia.nombre_agencia.trim(),
+      nombre_usuario: formularioAgencia.nombre_usuario.trim(),
       cupo_animal: Number(formularioAgencia.cupo_animal),
       jugada_minima: Number(formularioAgencia.jugada_minima),
       minutos_cierre: Number(formularioAgencia.minutos_cierre),
@@ -152,7 +153,11 @@ export function OperacionRuta({ token, alVencerSesion }: Propiedades) {
       ...(permisos?.puede_definir_comision ? { comision_porcentaje: Number(formularioAgencia.comision_porcentaje) } : {}),
       ...(permisos?.puede_gestionar_gruperos ? { fk_grupero: formularioAgencia.fk_grupero || undefined } : {}),
     };
-    if (!editando && (!formularioAgencia.codigo_agencia || !formularioAgencia.nombre_usuario || !formularioAgencia.contrasena)) {
+    if (!formularioAgencia.nombre_usuario.trim() || formularioAgencia.nombre_usuario.trim().length < 3) {
+      establecerMensaje(t('completar_agencia'));
+      return;
+    }
+    if (!editando && (!formularioAgencia.codigo_agencia || !formularioAgencia.contrasena)) {
       establecerMensaje(t('completar_agencia'));
       return;
     }
@@ -168,7 +173,6 @@ export function OperacionRuta({ token, alVencerSesion }: Propiedades) {
               : {
                   ...datos,
                   codigo_agencia: formularioAgencia.codigo_agencia,
-                  nombre_usuario: formularioAgencia.nombre_usuario,
                   contrasena: formularioAgencia.contrasena,
                 },
           ),

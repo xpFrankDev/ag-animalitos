@@ -7,6 +7,11 @@ export class ActualizarAgenciaDto {
   nombre_agencia?: string;
 
   @IsOptional()
+  @IsString()
+  @Length(3, 50)
+  nombre_usuario?: string;
+
+  @IsOptional()
   @IsNumber({ maxDecimalPlaces: 3 })
   @Min(0)
   @Max(100)
