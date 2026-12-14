@@ -15,6 +15,7 @@ const ICONOS: Record<Vista, string> = {
   tickets: '🎫',
   resultados: '🏁',
   accesos: '🔒',
+  cuenta: '🔑',
 };
 
 /** Menú lateral con cada sub módulo interno del panel de Banquero/Grupero. */
@@ -27,6 +28,7 @@ export function MenuOperacion({ vista, permisos, conteos, alCambiar }: Propiedad
     { vista: 'tickets', etiqueta: t('listado_tickets') },
     { vista: 'resultados', etiqueta: t('ver_resultados') },
     { vista: 'accesos', etiqueta: t('accesos') },
+    ...(permisos.alcance === 'RED' ? [{ vista: 'cuenta' as Vista, etiqueta: t('mi_cuenta') }] : []),
   ];
 
   return (

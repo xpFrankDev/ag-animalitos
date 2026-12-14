@@ -102,7 +102,7 @@ export class OperacionService {
     );
     const usuario = await this.usuarios.findOneByOrFail({ pk_usuario: sesion.sub });
     return {
-      perfil: { nombre_completo: usuario.nombre_completo, tipo_usuario: sesion.tipo_usuario },
+      perfil: { nombre_completo: usuario.nombre_completo, nombre_usuario: usuario.nombre_usuario, tipo_usuario: sesion.tipo_usuario },
       permisos: {
         puede_registrar_resultados: alcance.es_banquero,
         puede_gestionar_gruperos: alcance.es_banquero,

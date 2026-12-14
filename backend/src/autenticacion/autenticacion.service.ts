@@ -1,10 +1,11 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Agencia, TipoUsuario, Usuario } from '../base-datos/entidades';
 import { IniciarSesionDto } from './dto/iniciar-sesion.dto';
+import { ActualizarMiCuentaDto } from './dto/actualizar-mi-cuenta.dto';
 import { ControlAccesoService, construirAlcancesAcceso } from './control-acceso.service';
 
 @Injectable()
@@ -19,6 +20,45 @@ export class AutenticacionService {
     private readonly controlAcceso: ControlAccesoService,
     private readonly jwt: JwtService,
   ) {}
+
+  /**
+   * Cambia el usuario de acceso y/o la contraseña del Banquero autenticado.
+   * Solo el propio Banquero puede hacerlo; el UUID sigue siendo la clave interna oculta.
+   */
+  async actualizarMiCuenta(sesion: { sub: string; tipo_usuario: string }, datos: ActualizarMiCuentaDto) {
+    if (sesion.tipo_usuario !== TipoUsuario.BANQUERO) {
+      throw new ForbiddenException('Solo el Banquero puede cambiar sus datos de acceso.');
+    }
+    const usuario = await this.repositorioUsuarios
+      .createQueryBuilder('usuario')
+      .addSelect('usuario.hash_contrasena')
+      .where('usuario.pk_usuario = :pk_usuario', { pk_usuario: sesion.sub })
+      .getOne();
+    if (!usuario) throw new UnauthorizedException('La cuenta no existe.');
+    if (!(await bcrypt.compare(datos.contrasena_actual, usuario.hash_contrasena))) {
+      // BadRequest evita que el frontend confunda una clave equivocada con una sesión vencida.
+      throw new BadRequestException('La contraseña actual no es correcta.');
+    }
+    const nombreUsuario = datos.nombre_usuario !== undefined ? datos.nombre_usuario.trim().toLowerCase() : undefined;
+    const cambiaUsuario = nombreUsuario !== undefined && nombreUsuario !== usuario.nombre_usuario;
+    const cambiaContrasena = Boolean(datos.contrasena_nueva);
+    if (!cambiaUsuario && !cambiaContrasena) throw new BadRequestException('No hay cambios para guardar.');
+    if (cambiaUsuario && (await this.repositorioUsuarios.existsBy({ nombre_usuario: nombreUsuario }))) {
+      throw new BadRequestException('Ese usuario ya existe.');
+    }
+    await this.repositorioUsuarios.update(usuario.pk_usuario, {
+      ...(cambiaUsuario ? { nombre_usuario: nombreUsuario } : {}),
+      ...(cambiaContrasena ? { hash_contrasena: await bcrypt.hash(datos.contrasena_nueva!, 12) } : {}),
+    });
+    return {
+      mensaje: 'Datos de acceso actualizados. Usa el nuevo ID en tu próximo inicio de sesión.',
+      usuario: {
+        nombre_usuario: cambiaUsuario ? nombreUsuario! : usuario.nombre_usuario,
+        nombre_completo: usuario.nombre_completo,
+        tipo_usuario: usuario.tipo_usuario,
+      },
+    };
+  }
 
   async iniciarSesion(datos: IniciarSesionDto, ip = 'desconocida') {
     const alcances = construirAlcancesAcceso(datos.nombre_usuario, ip, datos.serial_dispositivo);

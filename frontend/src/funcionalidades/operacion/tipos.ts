@@ -1,4 +1,4 @@
-export type Vista = 'resumen' | 'agencias' | 'gruperos' | 'tickets' | 'resultados' | 'accesos';
+export type Vista = 'resumen' | 'agencias' | 'gruperos' | 'tickets' | 'resultados' | 'accesos' | 'cuenta';
 
 export type PermisosOperacion = {
   puede_registrar_resultados: boolean;
@@ -50,7 +50,7 @@ export type AccesoBloqueado = {
 };
 
 export type Inicio = {
-  perfil: { nombre_completo: string; tipo_usuario: 'GRUPERO' | 'BANQUERO' };
+  perfil: { nombre_completo: string; nombre_usuario: string; tipo_usuario: 'GRUPERO' | 'BANQUERO' };
   permisos: PermisosOperacion;
   rango: { desde: string; hasta: string };
   resumen: {

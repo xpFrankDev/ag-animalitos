@@ -315,3 +315,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 
 /* Jugada sin cupo: se señaliza con 0 y no se cuenta ni se imprime. */
 .monto-sin-cupo { color: var(--peligro) !important; }
+
+.formulario-cuenta { max-width: 720px; margin-top: var(--s4); overflow: visible; }
+.formulario-cuenta .acciones-modal { grid-column: 1 / -1; margin-top: 0; }
+.formulario-cuenta .acciones-modal button { min-height: 42px; }
+.lista-cambios-cuenta { display: grid; gap: var(--s2); margin: 0; padding-left: 20px; color: var(--texto); line-height: 1.5; }

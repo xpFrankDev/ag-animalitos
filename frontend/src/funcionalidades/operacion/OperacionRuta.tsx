@@ -26,12 +26,13 @@ import { SeccionGruperos } from './componentes/SeccionGruperos';
 import { SeccionTickets } from './componentes/SeccionTickets';
 import { SeccionResultados } from './componentes/SeccionResultados';
 import { SeccionAccesos } from './componentes/SeccionAccesos';
+import { SeccionMiCuenta } from './componentes/SeccionMiCuenta';
 import { FormularioAgencia } from './componentes/FormularioAgencia';
 import { FormularioGrupero } from './componentes/FormularioGrupero';
 
-type Propiedades = { token: string; alVencerSesion: () => void };
+type Propiedades = { token: string; alVencerSesion: () => void; alCambiarUsuario: (nombreUsuario: string) => void };
 
-export function OperacionRuta({ token, alVencerSesion }: Propiedades) {
+export function OperacionRuta({ token, alVencerSesion, alCambiarUsuario }: Propiedades) {
   const { t } = useTranslation();
   const hoy = fechaCaracas();
   const [inicio, establecerInicio] = useState<Inicio | null>(null);
@@ -348,6 +349,17 @@ export function OperacionRuta({ token, alVencerSesion }: Propiedades) {
 
           {vista === 'accesos' && (
             <SeccionAccesos token={token} alVencerSesion={alVencerSesion} avisar={establecerMensaje} reportarError={gestionarError} />
+          )}
+
+          {/* Solo el Banquero administra sus propias credenciales de acceso. */}
+          {vista === 'cuenta' && permisos.alcance === 'RED' && (
+            <SeccionMiCuenta
+              token={token}
+              nombreUsuario={inicio.perfil.nombre_usuario}
+              alVencerSesion={alVencerSesion}
+              avisar={establecerMensaje}
+              alCambiarUsuario={alCambiarUsuario}
+            />
           )}
         </div>
       </div>
