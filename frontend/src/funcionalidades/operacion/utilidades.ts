@@ -28,7 +28,7 @@ export const formularioGruperoVacio = (): FormularioGrupero => ({
 export const formularioAgenciaDeAgencia = (agencia: Agencia): FormularioAgencia => ({
   codigo_agencia: agencia.codigo_agencia,
   nombre_agencia: agencia.nombre_agencia,
-  nombre_usuario: agencia.operador,
+  nombre_usuario: agencia.nombre_usuario,
   contrasena: '',
   comision_porcentaje: String(agencia.comision_porcentaje ?? 12),
   cupo_animal: String(agencia.cupo_animal ?? 100),

@@ -13,7 +13,8 @@ export type Agencia = {
   nombre_agencia: string;
   activa: boolean;
   grupero?: string | null;
-  operador: string;
+  /** Usuario con el que inicia sesión la taquilla; único dato de acceso visible. */
+  nombre_usuario: string;
   equipo_asignado: boolean;
   equipo?: string | null;
   comision_porcentaje: number;

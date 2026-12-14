@@ -38,7 +38,7 @@ export function SeccionAgencias({ agencias, permisos, alCrear, alEditar, alClona
                   </span>
                 </span>
                 <small>
-                  {agencia.codigo_agencia} · {agencia.operador} ·{' '}
+                  {t('codigo_agencia')}: {agencia.codigo_agencia} · {t('usuario_acceso')}: <strong>{agencia.nombre_usuario}</strong> ·{' '}
                   {agencia.equipo_asignado ? `${t('equipo_asignado')}: ${agencia.equipo ?? ''}` : t('sin_equipo')} ·{' '}
                   {agencia.comision_porcentaje.toFixed(2)}%
                 </small>

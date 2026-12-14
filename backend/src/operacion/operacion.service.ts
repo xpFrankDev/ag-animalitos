@@ -117,7 +117,7 @@ export class OperacionService {
         nombre_agencia: agencia.nombre_agencia,
         activa: agencia.activa,
         grupero: agencia.fk_grupero,
-        operador: agencia.usuario.nombre_completo,
+        nombre_usuario: agencia.usuario.nombre_usuario,
         equipo_asignado: Boolean(agencia.serial_pc),
         equipo: agencia.serial_pc,
         comision_porcentaje: Number(agencia.comision_porcentaje),
