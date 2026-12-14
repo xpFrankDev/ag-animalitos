@@ -169,6 +169,8 @@ export function FormularioAgencia({
           )}
         </div>
 
+        {!editando && <p className="aviso-operacion">{t('agencia_nueva_activa')}</p>}
+
         {editando && (
           <div className={agencia?.equipo_asignado ? 'liberar-serial' : 'liberar-serial sin-equipo'}>
             {agencia?.equipo_asignado ? (
