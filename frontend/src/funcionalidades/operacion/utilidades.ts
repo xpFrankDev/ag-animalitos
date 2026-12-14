@@ -23,7 +23,7 @@ export const formularioGruperoVacio = (): FormularioGrupero => ({
   activo: true,
 });
 
-/** Datos editables de una agencia existente. La contraseña solo se cambia al crearla. */
+/** Datos editables de una agencia existente. La contraseña vacía conserva la actual. */
 export const formularioAgenciaDeAgencia = (agencia: Agencia): FormularioAgencia => ({
   nombre_agencia: agencia.nombre_agencia,
   nombre_usuario: agencia.nombre_usuario,

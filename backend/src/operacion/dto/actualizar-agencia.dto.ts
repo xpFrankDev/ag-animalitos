@@ -12,6 +12,11 @@ export class ActualizarAgenciaDto {
   nombre_usuario?: string;
 
   @IsOptional()
+  @IsString()
+  @Length(8, 100, { message: 'La contraseña debe tener al menos 8 caracteres.' })
+  contrasena?: string;
+
+  @IsOptional()
   @IsNumber({ maxDecimalPlaces: 3 })
   @Min(0)
   @Max(100)

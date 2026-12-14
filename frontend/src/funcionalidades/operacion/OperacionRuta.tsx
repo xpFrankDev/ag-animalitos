@@ -142,6 +142,7 @@ export function OperacionRuta({ token, alVencerSesion, alCambiarUsuario }: Propi
   async function guardarAgencia(evento: FormEvent) {
     evento.preventDefault();
     const editando = modoAgencia === 'editar' && agenciaReferencia;
+    const contrasena = formularioAgencia.contrasena;
     const datos = {
       nombre_agencia: formularioAgencia.nombre_agencia.trim(),
       nombre_usuario: formularioAgencia.nombre_usuario.trim(),
@@ -150,6 +151,8 @@ export function OperacionRuta({ token, alVencerSesion, alCambiarUsuario }: Propi
       minutos_cierre: Number(formularioAgencia.minutos_cierre),
       salto_linea: Number(formularioAgencia.salto_linea || 0),
       aviso_caducidad: formularioAgencia.aviso_caducidad,
+      // En edición, la contraseña vacía significa conservar la actual.
+      ...(contrasena ? { contrasena } : {}),
       // `activa` solo se envía al editar: el alta crea la agencia activa y su DTO no lo acepta.
       ...(editando ? { activa: formularioAgencia.activa } : {}),
       ...(permisos?.puede_definir_comision ? { comision_porcentaje: Number(formularioAgencia.comision_porcentaje) } : {}),
@@ -159,7 +162,11 @@ export function OperacionRuta({ token, alVencerSesion, alCambiarUsuario }: Propi
       establecerMensaje(t('completar_agencia'));
       return;
     }
-    if (!editando && !formularioAgencia.contrasena) {
+    if (contrasena && contrasena.length < 8) {
+      establecerMensaje(t('contrasena_corta_agencia'));
+      return;
+    }
+    if (!editando && !contrasena) {
       establecerMensaje(t('completar_agencia'));
       return;
     }
@@ -169,14 +176,7 @@ export function OperacionRuta({ token, alVencerSesion, alCambiarUsuario }: Propi
         editando ? `/operacion/agencias/${agenciaReferencia.pk_agencia}` : '/operacion/agencias',
         {
           method: editando ? 'PATCH' : 'POST',
-          body: JSON.stringify(
-            editando
-              ? datos
-              : {
-                  ...datos,
-                  contrasena: formularioAgencia.contrasena,
-                },
-          ),
+          body: JSON.stringify(datos),
         },
         token,
       );

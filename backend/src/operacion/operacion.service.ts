@@ -419,6 +419,7 @@ export class OperacionService {
         throw new BadRequestException('El usuario de agencia ya existe.');
       }
     }
+    const hashContrasena = datos.contrasena ? await bcrypt.hash(datos.contrasena, 12) : undefined;
     await this.agencias.manager.transaction(async (gestor) => {
       await gestor.getRepository(Agencia).update(agencia.pk_agencia, {
         ...(nombre !== undefined ? { nombre_agencia: nombre } : {}),
@@ -434,12 +435,13 @@ export class OperacionService {
         fk_grupero,
         fk_usuario_modificado: sesion.sub,
       });
-      // El nombre visible y el usuario de acceso viven en `usuarios`: se mantienen
+      // El nombre visible, el usuario y la contraseña viven en `usuarios`: se mantienen
       // sincronizados para que la taquilla inicie sesión con los datos editados.
-      if (nombreUsuario !== undefined || nombre !== undefined) {
+      if (nombreUsuario !== undefined || nombre !== undefined || hashContrasena) {
         await gestor.getRepository(Usuario).update(agencia.fk_usuario, {
           ...(nombreUsuario !== undefined ? { nombre_usuario: nombreUsuario } : {}),
           ...(nombre !== undefined ? { nombre_completo: nombre } : {}),
+          ...(hashContrasena ? { hash_contrasena: hashContrasena } : {}),
         });
       }
     });

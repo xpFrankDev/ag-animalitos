@@ -58,19 +58,21 @@ export function FormularioAgencia({
             />
             {editando && <small className="nota-campo">{t('usuario_acceso_descripcion')}</small>}
           </label>
-          {!editando && (
-            <label>
-              {t('contrasena_inicial')}
-              <input
-                type="password"
-                value={formulario.contrasena}
-                onChange={(evento) => alCambiar('contrasena', evento.target.value)}
-                autoComplete="new-password"
-                minLength={6}
-                required
-              />
-            </label>
-          )}
+          <label>
+            {editando ? t('contrasena_agencia_editar') : t('contrasena_inicial')}
+            <input
+              type="password"
+              value={formulario.contrasena}
+              onChange={(evento) => alCambiar('contrasena', evento.target.value)}
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={100}
+              required={!editando}
+            />
+            <small className="nota-campo">
+              {editando ? t('contrasena_agencia_editar_descripcion') : t('contrasena_inicial_descripcion')}
+            </small>
+          </label>
           <label>
             {t('nombre_agencia')}
             <input value={formulario.nombre_agencia} onChange={(evento) => alCambiar('nombre_agencia', evento.target.value)} required />

@@ -10,7 +10,7 @@ export class CrearAgenciaDto {
   nombre_usuario!: string;
 
   @IsString()
-  @Length(6, 100)
+  @Length(8, 100, { message: 'La contraseña debe tener al menos 8 caracteres.' })
   contrasena!: string;
 
   @IsOptional()
