@@ -53,11 +53,11 @@ pk_grupero="$(curl -sS -X POST "$api/operacion/gruperos" -H "Authorization: Bear
 
 crear_agencia() {
   curl -sS -X POST "$api/operacion/agencias" -H "Authorization: Bearer $token_banquero" -H 'Content-Type: application/json' \
-    -d "$(node -e "process.stdout.write(JSON.stringify({codigo_agencia:process.argv[2],nombre_agencia:'Agencia cupo',nombre_usuario:process.argv[1],contrasena:process.argv[3],comision_porcentaje:12,cupo_animal:10,jugada_minima:1,minutos_cierre:5,fk_grupero:process.argv[4]}))" "$1" "$2" "$clave" "$pk_grupero")" \
+    -d "$(node -e "process.stdout.write(JSON.stringify({nombre_agencia:'Agencia cupo',nombre_usuario:process.argv[1],contrasena:process.argv[2],comision_porcentaje:12,cupo_animal:10,jugada_minima:1,minutos_cierre:5,fk_grupero:process.argv[3]}))" "$1" "$clave" "$pk_grupero")" \
     | json '.pk_agencia'
 }
-pk_agencia_1="$(crear_agencia "$usuario_agencia_1" "CP-A-$sufijo")"
-pk_agencia_2="$(crear_agencia "$usuario_agencia_2" "CP-B-$sufijo")"
+pk_agencia_1="$(crear_agencia "$usuario_agencia_1")"
+pk_agencia_2="$(crear_agencia "$usuario_agencia_2")"
 [ -n "$pk_agencia_1" ] && [ -n "$pk_agencia_2" ] || { echo 'No se pudieron crear las agencias de prueba.' >&2; exit 1; }
 echo "Grupero y agencias listos ($pk_agencia_1, $pk_agencia_2)."
 

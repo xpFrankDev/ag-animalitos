@@ -17,7 +17,6 @@ export type Inicio = {
   zona_horaria: string;
   agencia: {
     nombre_agencia: string;
-    codigo_agencia: string;
     cupo_animal: number;
     jugada_minima: number;
     minutos_cierre: number;

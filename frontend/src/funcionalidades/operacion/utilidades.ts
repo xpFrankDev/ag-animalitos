@@ -1,7 +1,6 @@
 import type { Agencia, FormularioAgencia, FormularioGrupero, Grupero } from './tipos';
 
 export const formularioAgenciaVacio = (): FormularioAgencia => ({
-  codigo_agencia: '',
   nombre_agencia: '',
   nombre_usuario: '',
   contrasena: '',
@@ -26,7 +25,6 @@ export const formularioGruperoVacio = (): FormularioGrupero => ({
 
 /** Datos editables de una agencia existente. La contraseña solo se cambia al crearla. */
 export const formularioAgenciaDeAgencia = (agencia: Agencia): FormularioAgencia => ({
-  codigo_agencia: agencia.codigo_agencia,
   nombre_agencia: agencia.nombre_agencia,
   nombre_usuario: agencia.nombre_usuario,
   contrasena: '',
@@ -42,11 +40,10 @@ export const formularioAgenciaDeAgencia = (agencia: Agencia): FormularioAgencia 
 
 /**
  * Clonado: se toman los valores operativos de la agencia de referencia y se dejan libres
- * el código, el usuario y la contraseña, que son la identidad propia de la nueva agencia.
+ * el usuario y la contraseña, que son la identidad de acceso de la nueva agencia.
  */
 export const formularioAgenciaClon = (agencia: Agencia): FormularioAgencia => ({
   ...formularioAgenciaDeAgencia(agencia),
-  codigo_agencia: '',
   nombre_agencia: `${agencia.nombre_agencia} (copia)`,
   nombre_usuario: '',
   contrasena: '',

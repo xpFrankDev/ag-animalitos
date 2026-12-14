@@ -128,7 +128,6 @@ export class AgenciaService {
       zona_horaria: zonaHorariaOperacion(),
       agencia: {
         nombre_agencia: agencia.nombre_agencia,
-        codigo_agencia: agencia.codigo_agencia,
         cupo_animal: Number(agencia.cupo_animal),
         jugada_minima: Number(agencia.jugada_minima),
         minutos_cierre: agencia.minutos_cierre,

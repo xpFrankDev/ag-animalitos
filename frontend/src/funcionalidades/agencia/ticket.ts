@@ -13,7 +13,6 @@ export type EtiquetasTicket = { monto: string; jugadas: string };
 
 export type DatosTicket = {
   agencia: string;
-  codigoAgencia: string;
   numeroTicket?: number;
   serial?: string;
   fecha?: Date;
@@ -123,7 +122,7 @@ export function componerTicket(datos: DatosTicket): string {
   const referencia =
     datos.numeroTicket === undefined || !datos.serial ? 'TCK# --- SER# ---' : `TCK# ${datos.numeroTicket} SER# ${datos.serial}`;
   const lineas = [
-    `${datos.agencia} - ${datos.codigoAgencia}`,
+    datos.agencia,
     referencia,
     fechaDeTicket(datos.fecha ?? new Date()),
     SEPARADOR,

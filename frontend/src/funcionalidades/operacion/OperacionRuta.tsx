@@ -157,7 +157,7 @@ export function OperacionRuta({ token, alVencerSesion }: Propiedades) {
       establecerMensaje(t('completar_agencia'));
       return;
     }
-    if (!editando && (!formularioAgencia.codigo_agencia || !formularioAgencia.contrasena)) {
+    if (!editando && !formularioAgencia.contrasena) {
       establecerMensaje(t('completar_agencia'));
       return;
     }
@@ -172,7 +172,6 @@ export function OperacionRuta({ token, alVencerSesion }: Propiedades) {
               ? datos
               : {
                   ...datos,
-                  codigo_agencia: formularioAgencia.codigo_agencia,
                   contrasena: formularioAgencia.contrasena,
                 },
           ),

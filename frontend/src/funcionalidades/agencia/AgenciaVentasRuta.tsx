@@ -173,7 +173,6 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
     (ticket: Ticket, vendidas: Jugada[]) =>
       componerTicket({
         agencia: inicio?.agencia.nombre_agencia ?? '',
-        codigoAgencia: inicio?.agencia.codigo_agencia ?? '',
         numeroTicket: ticket.numero_ticket,
         serial: ticket.serial,
         fecha: new Date(ticket.creado_at),
@@ -571,7 +570,7 @@ export function AgenciaVentasRuta({ token, alVencerSesion }: Propiedades) {
     <section className="ventas">
       <div className="encabezado-ventas">
         <p className="etiqueta nombre-agencia">
-          {inicio.agencia.nombre_agencia} · {inicio.agencia.codigo_agencia}
+          {inicio.agencia.nombre_agencia}
         </p>
         <time className="hora-venezuela">
           {t('hora_venezuela')}: {horaVenezuela}

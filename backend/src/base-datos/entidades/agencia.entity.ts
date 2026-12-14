@@ -1,14 +1,10 @@
-import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { Usuario } from './usuario.entity';
 
 @Entity('agencias')
 export class Agencia {
   @PrimaryGeneratedColumn('uuid')
   pk_agencia!: string;
-
-  @Index({ unique: true })
-  @Column({ length: 20 })
-  codigo_agencia!: string;
 
   @Column({ length: 120 })
   nombre_agencia!: string;

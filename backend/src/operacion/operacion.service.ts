@@ -113,7 +113,6 @@ export class OperacionService {
       resumen: { ...resumen, comision_gruperos, agencias: agencias.length, tickets: totalTickets },
       agencias: agencias.map((agencia) => ({
         pk_agencia: agencia.pk_agencia,
-        codigo_agencia: agencia.codigo_agencia,
         nombre_agencia: agencia.nombre_agencia,
         activa: agencia.activa,
         grupero: agencia.fk_grupero,
@@ -359,10 +358,8 @@ export class OperacionService {
 
   async crearAgencia(sesion: Sesion, datos: CrearAgenciaDto) {
     const alcance = await this.alcance(sesion);
-    const codigo = datos.codigo_agencia.trim().toUpperCase();
     const nombre = datos.nombre_agencia.trim();
     const nombreUsuario = datos.nombre_usuario.trim().toLowerCase();
-    if (await this.agencias.existsBy({ codigo_agencia: codigo })) throw new BadRequestException('El código de agencia ya existe.');
     if (await this.usuarios.existsBy({ nombre_usuario: nombreUsuario })) throw new BadRequestException('El usuario de agencia ya existe.');
     const fk_grupero = await this.resolverGrupero(alcance, datos.fk_grupero);
     const hash = await bcrypt.hash(datos.contrasena, 12);
@@ -379,7 +376,6 @@ export class OperacionService {
       return gestor.getRepository(Agencia).save(
         gestor.getRepository(Agencia).create({
           pk_agencia: randomUUID(),
-          codigo_agencia: codigo,
           nombre_agencia: nombre,
           comision_porcentaje: (datos.comision_porcentaje ?? 12).toFixed(3),
           cupo_animal: (datos.cupo_animal ?? 100).toFixed(2),

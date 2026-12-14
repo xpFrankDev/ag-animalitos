@@ -9,7 +9,6 @@ export type PermisosOperacion = {
 
 export type Agencia = {
   pk_agencia: string;
-  codigo_agencia: string;
   nombre_agencia: string;
   activa: boolean;
   grupero?: string | null;
@@ -115,7 +114,6 @@ export type Catalogo = {
 };
 
 export type FormularioAgencia = {
-  codigo_agencia: string;
   nombre_agencia: string;
   nombre_usuario: string;
   contrasena: string;

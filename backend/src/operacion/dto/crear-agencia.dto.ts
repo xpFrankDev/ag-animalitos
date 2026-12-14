@@ -2,10 +2,6 @@ import { IsBoolean, IsInt, IsNumber, IsOptional, IsString, IsUUID, Length, Max, 
 
 export class CrearAgenciaDto {
   @IsString()
-  @Length(2, 20)
-  codigo_agencia!: string;
-
-  @IsString()
   @Length(2, 120)
   nombre_agencia!: string;
 

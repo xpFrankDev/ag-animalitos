@@ -31,7 +31,6 @@ sufijo="$(date +%s)"
 usuario_grupero="guacharo_g_$sufijo"
 usuario_agencia="guacharo_a_$sufijo"
 clave="GuacharoLocal.$sufijo!"
-codigo_agencia="GA-$sufijo"
 serial_equipo="guacharo-equipo-$sufijo"
 
 json() { node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));const r=d$1;process.stdout.write(String(r ?? ''))"; }
@@ -51,7 +50,7 @@ pk_grupero="$(curl -sS -X POST "$api/operacion/gruperos" -H "Authorization: Bear
 [ -n "$pk_grupero" ] || { echo 'No se pudo crear el grupero de prueba.' >&2; exit 1; }
 
 pk_agencia="$(curl -sS -X POST "$api/operacion/agencias" -H "Authorization: Bearer $token_banquero" -H 'Content-Type: application/json' \
-  -d "$(node -e "process.stdout.write(JSON.stringify({codigo_agencia:process.argv[2],nombre_agencia:'Agencia guácharo',nombre_usuario:process.argv[1],contrasena:process.argv[3],comision_porcentaje:12,cupo_animal:100,jugada_minima:1,minutos_cierre:5,fk_grupero:process.argv[4]}))" "$usuario_agencia" "$codigo_agencia" "$clave" "$pk_grupero")" | json '.pk_agencia')"
+  -d "$(node -e "process.stdout.write(JSON.stringify({nombre_agencia:'Agencia guácharo',nombre_usuario:process.argv[1],contrasena:process.argv[2],comision_porcentaje:12,cupo_animal:100,jugada_minima:1,minutos_cierre:5,fk_grupero:process.argv[3]}))" "$usuario_agencia" "$clave" "$pk_grupero")" | json '.pk_agencia')"
 [ -n "$pk_agencia" ] || { echo 'No se pudo crear la agencia de prueba.' >&2; exit 1; }
 echo "Grupero y agencia listos ($pk_agencia)."
 

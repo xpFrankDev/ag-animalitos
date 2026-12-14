@@ -47,17 +47,6 @@ export function FormularioAgencia({
           <p className="aviso-operacion">{t('clonar_agencia_aviso', { nombre: agencia.nombre_agencia })}</p>
         )}
         <div className="campos-agencia">
-          {!editando && (
-            <label>
-              {t('codigo_agencia')}
-              <input
-                value={formulario.codigo_agencia}
-                onChange={(evento) => alCambiar('codigo_agencia', evento.target.value.toUpperCase())}
-                placeholder="AG-002"
-                required
-              />
-            </label>
-          )}
           <label>
             {t('usuario_acceso')}
             <input

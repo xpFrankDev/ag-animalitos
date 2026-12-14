@@ -31,7 +31,6 @@ sufijo="$(date +%s)"
 export USUARIO_GRUPERO="${USUARIO_GRUPERO:-prueba_grupero_$sufijo}"
 export USUARIO_AGENCIA="${USUARIO_AGENCIA:-prueba_agencia_$sufijo}"
 export CLAVE="${CLAVE:-PruebaLocal.$sufijo!}"
-export CODIGO="${CODIGO:-PR-$sufijo}"
 export SERIAL_EQUIPO="${SERIAL_EQUIPO:-equipo-prueba-$sufijo}"
 usuario_grupero="$USUARIO_GRUPERO"
 usuario_agencia="$USUARIO_AGENCIA"
@@ -61,7 +60,7 @@ pk_grupero="$(curl -sS -X POST "$api/operacion/gruperos" -H "Authorization: Bear
 export PK_GRUPERO="$pk_grupero"
 
 pk_agencia="$(curl -sS -X POST "$api/operacion/agencias" -H "Authorization: Bearer $token_banquero" -H 'Content-Type: application/json' \
-  -d "$(node -e "process.stdout.write(JSON.stringify({codigo_agencia:process.env.CODIGO,nombre_agencia:'Agencia de prueba',nombre_usuario:process.env.USUARIO_AGENCIA,contrasena:process.env.CLAVE,comision_porcentaje:12,cupo_animal:50,jugada_minima:1,minutos_cierre:5,fk_grupero:process.env.PK_GRUPERO}))")" \
+  -d "$(node -e "process.stdout.write(JSON.stringify({nombre_agencia:'Agencia de prueba',nombre_usuario:process.env.USUARIO_AGENCIA,contrasena:process.env.CLAVE,comision_porcentaje:12,cupo_animal:50,jugada_minima:1,minutos_cierre:5,fk_grupero:process.env.PK_GRUPERO}))")" \
   | json '.pk_agencia')"
 [ -n "$pk_agencia" ] || { echo 'No se pudo crear la agencia de prueba.' >&2; exit 1; }
 echo "Grupero y agencia temporales creados ($pk_agencia)."
