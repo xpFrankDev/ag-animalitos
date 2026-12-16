@@ -17,6 +17,8 @@ import { entidades } from './base-datos/entidades';
       username: process.env.DB_USUARIO,
       password: process.env.DB_CONTRASENA,
       database: process.env.DB_NOMBRE,
+      // La base guarda fechas DATETIME en UTC; la operación las interpreta en `ZONA_HORARIA`.
+      timezone: 'Z',
       entities: entidades,
       synchronize: false,
     }),

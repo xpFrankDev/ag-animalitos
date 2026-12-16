@@ -23,6 +23,8 @@ export const origenDatos = new DataSource({
   username: esMigracion ? process.env.DB_MIGRACIONES_USUARIO : process.env.DB_APLICACION_USUARIO,
   password: esMigracion ? process.env.DB_MIGRACIONES_CONTRASENA : process.env.DB_APLICACION_CONTRASENA,
   database: process.env.DB_NOMBRE,
+  // La base guarda fechas DATETIME en UTC; la operación las interpreta en `ZONA_HORARIA`.
+  timezone: 'Z',
   entities: entidades,
   migrations: [
     CrearEsquemaInicial1710000000000,

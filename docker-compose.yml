@@ -4,6 +4,8 @@ services:
     container_name: ag-mariadb
     restart: unless-stopped
     environment:
+      # Almacenamiento en UTC; la aplicación convierte a `ZONA_HORARIA` al leer y escribir.
+      TZ: UTC
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
       MARIADB_DATABASE: ${MARIADB_DATABASE}
       MARIADB_USER: ${MARIADB_USER}
@@ -31,6 +33,8 @@ services:
     environment:
       DB_HOST: mariadb
       DB_PORT: 3306
+      TZ: ${ZONA_HORARIA:-America/Caracas}
+      ZONA_HORARIA: ${ZONA_HORARIA:-America/Caracas}
       TIPO_CONEXION: migraciones
     command: sh -c "npm run migracion:ejecutar && npm run sembrar"
     depends_on:
@@ -46,6 +50,7 @@ services:
     environment:
       DB_HOST: mariadb
       DB_PORT: 3306
+      TZ: ${ZONA_HORARIA:-America/Caracas}
       ZONA_HORARIA: ${ZONA_HORARIA:-America/Caracas}
       SWAGGER_HABILITADO: ${SWAGGER_HABILITADO:-false}
       ACCESO_INTENTOS_PERMITIDOS: ${ACCESO_INTENTOS_PERMITIDOS:-3}
@@ -86,6 +91,8 @@ services:
   frontend:
     build:
       context: ./frontend
+    environment:
+      TZ: ${ZONA_HORARIA:-America/Caracas}
     depends_on:
       backend:
         condition: service_started
@@ -104,6 +111,7 @@ services:
       DB_NOMBRE: ${MARIADB_DATABASE}
       DB_USUARIO: ${SCRAP_DB_USUARIO}
       DB_CONTRASENA: ${SCRAP_DB_CONTRASENA}
+      TZ: ${SCRAP_ZONA_HORARIA:-America/Caracas}
       ZONA_HORARIA: ${SCRAP_ZONA_HORARIA:-America/Caracas}
       EXPRESION_CRON: ${SCRAP_EXPRESION_CRON:-3,17,33,47 8-19 * * *}
       TIEMPO_ESPERA_HTTP_MS: ${SCRAP_TIEMPO_ESPERA_HTTP_MS:-20000}

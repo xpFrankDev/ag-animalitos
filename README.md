@@ -48,12 +48,22 @@ acumulada de **todas** las agencias de su grupo en el rango consultado.
 
 La tirilla se compone en `frontend/src/funcionalidades/agencia/ticket.ts` con el formato
 `numero-nombre reducido x monto`, agrupado por sorteo y hora ascendente: las jugadas del
-mismo horario comparten bloque y cada animal conserva su propia entrada. El mismo texto
-alimenta la vista previa y la impresora.
+mismo horario comparten bloque y cada animal conserva su propia entrada. Al emitir se envía
+directamente a imprimir desde un iframe oculto a 58 mm (`@page size: 58mm auto`), sin vista
+previa ni un segundo paso.
 
-Al imprimir solo se envía el ticket, en flujo normal y a 58 mm de ancho. El tamaño de hoja
-lo define el controlador de la impresora térmica: fijarlo en CSS cortaba la tirilla y el
-navegador repetía el ticket en una segunda hoja.
+## Impresión sin diálogo del navegador
+
+El diálogo de impresión es del navegador y una página no puede desactivarlo por seguridad.
+Para que imprima sin confirmación, Chrome debe iniciarse con `--kiosk-printing`:
+
+- Windows: cierra todas las ventanas de Chrome y ejecuta
+  `scripts/abrir-taquilla-silenciosa.bat`.
+- Linux: cierra Chrome/Chromium y ejecuta `scripts/abrir-taquilla-silenciosa.sh`.
+
+El acceso directo abre la taquilla con la impresión silenciosa activa. La impresora térmica
+debe estar configurada como predeterminada del sistema. Si Chrome ya estaba abierto, el
+parámetro no se aplica; hay que cerrarlo por completo antes de usar el acceso directo.
 
 Cada agencia tiene su propio `salto_linea`: los renglones en blanco que se imprimen después
 del total y de la cantidad de jugadas. Se edita desde el panel del grupero o del banquero y
@@ -64,6 +74,12 @@ su valor por defecto es 0 (impresión sin espacio adicional).
 Toda la operación (fecha de juego, cierre de sorteos, numeración diaria y resultados) se
 calcula en `America/Caracas`, aunque el servidor esté en otra zona horaria como Argentina.
 La variable `ZONA_HORARIA` permite cambiarla si el negocio se traslada.
+
+El backend, el recolector y el frontend arrancan con `TZ=America/Caracas`. MariaDB guarda
+los `DATETIME` en UTC (`TZ=UTC`) y las conexiones TypeORM usan `timezone: 'Z'`, por lo que
+los instantes no cambian si el host o el contenedor reinicia con otra zona. El frontend
+formatea fechas y horas viendo explícitamente `America/Caracas` en lugar de la zona local
+del navegador (incluidos bloqueos, tickets y la hora de la taquilla).
 
 ## Resultados y premios
 

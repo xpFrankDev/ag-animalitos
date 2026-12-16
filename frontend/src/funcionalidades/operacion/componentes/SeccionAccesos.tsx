@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorApi, llamarApi } from '../../../compartido/api/cliente';
+import { fechaHoraCaracas } from '../../../compartido/utilidades/formato';
 import type { AccesoBloqueado, Avisar, ReportarError } from '../tipos';
 
 type Propiedades = {
@@ -69,7 +70,7 @@ export function SeccionAccesos({ token, alVencerSesion, avisar, reportarError }:
                   {acceso.permanente
                     ? t('bloqueo_permanente')
                     : acceso.vigente && acceso.bloqueado_hasta
-                      ? t('bloqueo_hasta', { fecha: new Date(acceso.bloqueado_hasta).toLocaleString() })
+                      ? t('bloqueo_hasta', { fecha: fechaHoraCaracas(acceso.bloqueado_hasta) })
                       : t('bloqueo_expirado')}{' '}
                   · {t('bloqueos_consecutivos', { cantidad: acceso.bloqueos_consecutivos })}
                 </small>

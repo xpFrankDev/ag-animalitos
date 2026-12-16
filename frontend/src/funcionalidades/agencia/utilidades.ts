@@ -30,4 +30,9 @@ export function valorCodigoAnimal(codigo: string) {
   return Number.isNaN(numero) ? Number.MAX_SAFE_INTEGER : numero;
 }
 
-export function inicioSemana(fecha: string) { const valor = new Date(`${fecha}T12:00:00`); valor.setDate(valor.getDate() - ((valor.getDay() + 6) % 7)); return valor.toISOString().slice(0, 10); }
+/** Lunes de la semana de una fecha calendario, sin depender de la zona del navegador. */
+export function inicioSemana(fecha: string) {
+  const valor = new Date(`${fecha}T12:00:00Z`);
+  valor.setUTCDate(valor.getUTCDate() - ((valor.getUTCDay() + 6) % 7));
+  return valor.toISOString().slice(0, 10);
+}
