@@ -12,6 +12,8 @@ FROM build AS runner
 # Imagen mínima que ejecuta únicamente la API compilada.
 FROM node:22-alpine AS production
 WORKDIR /app
+# Alpine no incluye las zonas horarias; sin tzdata el contenedor ignora TZ.
+RUN apk add --no-cache tzdata
 ENV NODE_ENV=production
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force

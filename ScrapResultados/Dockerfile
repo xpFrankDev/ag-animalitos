@@ -7,6 +7,8 @@ RUN npm run build
 
 FROM node:22-alpine AS produccion
 WORKDIR /app
+# Alpine no incluye las zonas horarias; sin tzdata el contenedor ignora TZ.
+RUN apk add --no-cache tzdata
 ENV NODE_ENV=production
 COPY package*.json ./
 RUN npm ci --omit=dev
